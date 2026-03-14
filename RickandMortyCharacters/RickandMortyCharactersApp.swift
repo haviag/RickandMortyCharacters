@@ -11,7 +11,13 @@ import SwiftUI
 struct RickandMortyCharactersApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            CharacterListView(
+                viewModel: CharacterListViewModel(
+                    repository: CharacterRepository(
+                        apiClient: APIClient()
+                    )
+                )
+            )
         }
     }
 }
