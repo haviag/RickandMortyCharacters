@@ -6,12 +6,14 @@
 //
 
 import Foundation
+import os
 
 nonisolated protocol APIClientProtocol: Sendable {
     func fetch<T: Decodable & Sendable>(url: URL) async throws -> T
 }
 
 nonisolated final class APIClient: APIClientProtocol, Sendable {
+    private static let logger = Logger(subsystem: "com.villacob.personal.RickandMortyCharacters", category: "APIClient")
     private let session: URLSession
 
     init(session: URLSession = .shared) {
@@ -19,19 +21,36 @@ nonisolated final class APIClient: APIClientProtocol, Sendable {
     }
 
     func fetch<T: Decodable & Sendable>(url: URL) async throws -> T {
+        Self.logger.info("➡️ REQUEST: \(url.absoluteString)")
+
+        let startTime = CFAbsoluteTimeGetCurrent()
         let (data, response) = try await session.data(from: url)
+        let elapsed = CFAbsoluteTimeGetCurrent() - startTime
 
         guard let httpResponse = response as? HTTPURLResponse else {
+            Self.logger.error("❌ Invalid response for \(url.absoluteString)")
             throw APIError.networkError("Invalid response")
         }
 
+        Self.logger.info("⬅️ RESPONSE: \(httpResponse.statusCode) | \(data.count) bytes | \(String(format: "%.2f", elapsed))s | \(url.absoluteString)")
+
+        if let json = try? JSONSerialization.jsonObject(with: data),
+           let prettyData = try? JSONSerialization.data(withJSONObject: json, options: .prettyPrinted),
+           let prettyBody = String(data: prettyData, encoding: .utf8) {
+            Self.logger.debug("📦 BODY:\n\(prettyBody)")
+        }
+
         guard (200...299).contains(httpResponse.statusCode) else {
+            Self.logger.error("❌ HTTP \(httpResponse.statusCode) for \(url.absoluteString)")
             throw APIError.requestFailed(statusCode: httpResponse.statusCode)
         }
 
         do {
-            return try JSONDecoder().decode(T.self, from: data)
+            let decoded = try JSONDecoder().decode(T.self, from: data)
+            Self.logger.debug("✅ Decoded \(String(describing: T.self)) successfully")
+            return decoded
         } catch {
+            Self.logger.error("❌ Decoding failed for \(String(describing: T.self)): \(error.localizedDescription)")
             throw APIError.decodingFailed
         }
     }
