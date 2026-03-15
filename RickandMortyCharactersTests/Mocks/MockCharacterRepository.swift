@@ -8,7 +8,7 @@
 import Foundation
 @testable import RickandMortyCharacters
 
-nonisolated final class MockCharacterRepository: CharacterRepositoryProtocol, @unchecked Sendable {
+final class MockCharacterRepository: CharacterListRepositoryProtocol, CharacterDetailRepositoryProtocol, @unchecked Sendable {
     var fetchCharactersResult: Result<CharacterResponse, Error> = .success(
         CharacterResponse(info: PageInfo(count: 0, pages: 0, next: nil, prev: nil), results: [])
     )

@@ -32,7 +32,7 @@ Data Layer (Repository → APIClient → URLSession)
 - **@Observable**: ViewModels use the `@Observable` macro for clean SwiftUI integration.
 - **No Combine**: Search debounce uses `Task.sleep` + cancellation to avoid an extra framework dependency.
 - **String-typed status**: `Character.status` is a `String` (not an enum) to avoid decode failures if the API adds new values.
-- **nonisolated data types**: Model structs and networking types are marked `nonisolated` to work correctly with Swift's `MainActor` default isolation setting.
+- **@MainActor ViewModels**: ViewModels are explicitly annotated with `@MainActor` for compile-time thread safety, while data types remain nonisolated by default.
 
 ### Project Structure
 

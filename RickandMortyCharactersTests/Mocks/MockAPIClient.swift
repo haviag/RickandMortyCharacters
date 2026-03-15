@@ -8,7 +8,7 @@
 import Foundation
 @testable import RickandMortyCharacters
 
-nonisolated final class MockAPIClient: APIClientProtocol, @unchecked Sendable {
+final class MockAPIClient: APIClientProtocol, @unchecked Sendable {
     var result: Result<Any, Error> = .success(())
 
     func fetch<T: Decodable & Sendable>(url: URL) async throws -> T {
